@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunday Roast Dinner Timer &amp; Planner | Everything Ready Together</title>
+  <meta name="description" content="Free interactive Sunday roast timer and dinner planner. Enter your target serving time and get a live countdown for your meat, resting time, roast potatoes, and Yorkshire puddings." />
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --card: #ffffff;
+      --text: #2c2420;
+      --muted: #6e6259;
+      --accent: #9e2a2b;
+      --accent-hover: #7f1f20;
+      --gold: #d97706;
+      --green: #2d6a4f;
+      --border: #e8dfd5;
+      --highlight: #fff4e6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.9rem;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 1rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(44, 36, 32, 0.04);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    /* Next Action Banner */
+    .next-banner {
+      background: var(--highlight);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      display: none;
+    }
+
+    .next-banner.active { display: block; }
+
+    .next-banner .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .next-banner .countdown {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin: 0.2rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-banner .task-name {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    /* Controls */
+    .time-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="time"],
+    input[type="text"],
+    input[type="number"],
+    select {
+      padding: 0.55rem 0.7rem;
+      border: 1px solid #d4c8bc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .btn {
+      padding: 0.6rem 1.1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: #efe7de;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #e3d7ca; }
+
+    .btn-small {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    .warning-box {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Dish List */
+    .dish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .dish-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto auto;
+      gap: 0.65rem;
+      align-items: center;
+      padding: 0.65rem 0.75rem;
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .dish-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .dish-name {
+      font-weight: 600;
+    }
+
+    .mini-input {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .mini-input input {
+      width: 60px;
+      padding: 0.35rem;
+      text-align: center;
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: none;
+      color: #999;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0 0.25rem;
+    }
+    .remove-btn:hover { color: var(--accent); }
+
+    .add-custom {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .step {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border-left: 5px solid var(--accent);
+      background: #faf7f2;
+    }
+
+    .step.done {
+      border-left-color: var(--green);
+      opacity: 0.65;
+    }
+
+    .step.overdue {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .step.serve {
+      border-left-color: var(--gold);
+      background: var(--highlight);
+      font-weight: 700;
+    }
+
+    .step-time {
+      font-weight: 800;
+      font-size: 1.05rem;
+      min-width: 65px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-info { flex: 1; }
+
+    .step-countdown {
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      text-align: right;
+      min-width: 100px;
+    }
+
+    .step.done .step-countdown { color: var(--green); }
+    .step.overdue .step-countdown { color: #dc2626; }
+
+    /* SEO / Guide Content */
+    .guide h3 {
+      margin: 1.2rem 0 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    .guide p, .guide li {
+      color: #4a403a;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 650px) {
+      .dish-row {
+        grid-template-columns: auto 1fr auto;
+      }
+      .dish-row .mini-input {
+        grid-column: 2 / span 2;
+      }
+      .step {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+      .step-countdown { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Sunday Roast Dinner Planner</h1>
+  <p>Pick your dishes and target eating time—get a live countdown so everything lands on the table hot.</p>
+</header>
+
+<main class="container">
+
+  <!-- Live Next Step Banner -->
+  <div id="nextBanner" class="next-banner">
+    <div class="label">Next Kitchen Step</div>
+    <div id="nextCountdown" class="countdown">00:00:00</div>
+    <div id="nextTask" class="task-name">Get ready!</div>
+  </div>
+
+  <!-- Step 1: Target Time -->
+  <section class="card">
+    <h2>1. When do you want to eat?</h2>
+    <div class="time-controls">
+      <div class="field">
+        <label for="serveTime">Target Serving Time</label>
+        <input type="time" id="serveTime" />
+      </div>
+
+      <div class="field">
+        <label for="meatPreset">Quick Meat Preset</label>
+        <select id="meatPreset">
+          <option value="chicken">Roast Chicken (~1.8kg: 90m + 20m rest)</option>
+          <option value="beef">Roast Beef Medium (75m + 25m rest)</option>
+          <option value="pork">Roast Pork Shoulder (110m + 20m rest)</option>
+          <option value="lamb">Leg of Lamb (95m + 20m rest)</option>
+          <option value="nut">Nut Roast / Veggie (45m + 5m rest)</option>
+        </select>
+      </div>
+
+      <button id="toggleTimerBtn" class="btn btn-primary">Start Live Timer</button>
+      <button id="soundToggleBtn" class="btn btn-secondary">Bell: ON</button>
+      <button id="testBellBtn" class="btn btn-secondary btn-small">Test Bell</button>
+    </div>
+
+    <div id="timeWarning" class="warning-box">
+      <span id="warningText"></span>
+      <button id="fixTimeBtn" class="btn btn-primary btn-small">Set to Earliest Time</button>
+    </div>
+  </section>
+
+  <!-- Step 2: Dishes -->
+  <section class="card">
+    <h2>2. Customise your roast &amp; sides</h2>
+    <div id="dishList" class="dish-list"></div>
+
+    <div class="add-custom">
+      <input type="text" id="customName" placeholder="Add another dish (e.g. Cauliflower Cheese)" style="flex:1; min-width: 200px;" />
+      <input type="number" id="customCook" placeholder="Cook mins" min="1" max="400" style="width: 110px;" />
+      <button id="addDishBtn" class="btn btn-secondary">+ Add Dish</button>
+    </div>
+  </section>
+
+  <!-- Step 3: Live Schedule -->
+  <section class="card">
+    <h2>3. Your cooking timeline</h2>
+    <div id="timeline" class="timeline"></div>
+  </section>
+
+  <!-- Helpful Content Below Tool (Great for Google Search & AdSense) -->
+  <section class="card guide">
+    <h2>How to Nail Sunday Roast Timings</h2>
+    <p>
+      The hardest part of cooking a traditional Sunday dinner isn't the recipes—it's getting the roast meat, crispy potatoes, puffed-up Yorkshire puddings, and hot vegetables to finish at the exact same moment. This planner works backwards from your target serving time so you never have to do mental maths in the kitchen.
+    </p>
+
+    <h3>Why resting your meat is the secret weapon</h3>
+    <ul>
+      <li><strong>Better flavour:</strong> Letting chicken, beef, lamb, or pork rest for 20–25 minutes under loose foil allows the juices to redistribute so the meat stays tender and juicy.</li>
+      <li><strong>Frees up your oven:</strong> Meat cooks at a moderate temperature (around 180°C–190°C fan), whereas roast potatoes and Yorkshire puddings need blistering heat (200°C–220°C) to crisp up. While your meat rests on the counter, crank the oven up for your puddings and final crisping!</li>
+    </ul>
+
+    <h3>Frequently Asked Questions</h3>
+    <p><strong>Should I include prep time like peeling potatoes?</strong><br />
+    This timeline covers <em>cooking and oven time</em>. We recommend peeling and par-boiling your potatoes for 8–10 minutes just before their scheduled oven slot so they're ready to go straight into hot oil.</p>
+
+    <p><strong>Will the bell keep working if I leave the tab open?</strong><br />
+    Yes! Click <strong>Start Live Timer</strong> and keep your browser open on your phone or laptop. A gentle chime will sound each time a new kitchen step begins.</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>Sunday Roast Dinner Planner &bull; Built for stress-free home cooking</p>
+</footer>
+
+<script>
+  // --- Initial Roast Items ---
+  let dishes = [
+    { id: 1, name: "Roast Chicken", cook: 90, rest: 20, enabled: true, isMain: true },
+    { id: 2, name: "Roast Potatoes (after par-boiling)", cook: 50, rest: 0, enabled: true },
+    { id: 3, name: "Roasted Carrots & Parsnips", cook: 40, rest: 0, enabled: true },
+    { id: 4, name: "Stuffing & Pigs in Blankets", cook: 30, rest: 0, enabled: true },
+    { id: 5, name: "Yorkshire Puddings", cook: 25, rest: 0, enabled: true },
+    { id: 6, name: "Steamed Broccoli & Greens", cook: 10, rest: 0, enabled: true },
+    { id: 7, name: "Make Gravy", cook: 12, rest: 0, enabled: true }
+  ];
+
+  const presets = {
+    chicken: { name: "Roast Chicken", cook: 90, rest: 20 },
+    beef:    { name: "Roast Beef (Medium)", cook: 75, rest: 25 },
+    pork:    { name: "Roast Pork Shoulder", cook: 110, rest: 20 },
+    lamb:    { name: "Leg of Lamb", cook: 95, rest: 20 },
+    nut:     { name: "Nut Roast / Veggie", cook: 45, rest: 5 }
+  };
+
+  let timerRunning = false;
+  let soundEnabled = true;
+  let intervalId = null;
+  let notifiedEvents = new Set();
+  let audioCtx = null;
+
+  const serveTimeInput = document.getElementById("serveTime");
+  const dishListEl = document.getElementById("dishList");
+  const timelineEl = document.getElementById("timeline");
+  const nextBanner = document.getElementById("nextBanner");
+  const nextCountdownEl = document.getElementById("nextCountdown");
+  const nextTaskEl = document.getElementById("nextTask");
+  const warningBox = document.getElementById("timeWarning");
+  const warningText = document.getElementById("warningText");
+
+  // --- Audio Chime (No external files needed) ---
+  function playBell() {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        gain.gain.setValueAtTime(0.001, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.12 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.7);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.75);
+      });
+    } catch (e) {
+      // Ignore audio errors if blocked
+    }
+  }
+
+  // --- Time Helpers ---
+  function getLongestMinutes() {
+    const enabled = dishes.filter(d => d.enabled);
+    if (!enabled.length) return 30;
+    return Math.max(...enabled.map(d => d.cook + (d.rest || 0)));
+  }
+
+  function formatHHMM(date) {
+    return date.toTimeString().slice(0, 5);
+  }
+
+  function setEarliestServeTime() {
+    const longest = getLongestMinutes();
+    const target = new Date(Date.now() + (longest + 2) * 60000);
+    serveTimeInput.value = formatHHMM(target);
+    notifiedEvents.clear();
+    renderTimeline();
+  }
+
+  function getServeDate() {
+    const [hh, mm] = (serveTimeInput.value || "14:00").split(":").map(Number);
+    const target = new Date();
+    target.setHours(hh, mm, 0, 0);
+    return target;
+  }
+
+  function formatCountdown(ms) {
+    const abs = Math.abs(ms);
+    const totalSec = Math.floor(abs / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = n => String(n).padStart(2, "0");
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[m]);
+  }
+
+  // --- Render Dishes ---
+  function renderDishes() {
+    dishListEl.innerHTML = "";
+    dishes.forEach(dish => {
+      const row = document.createElement("div");
+      row.className = "dish-row";
+      row.innerHTML = `
+        <input type="checkbox" ${dish.enabled ? "checked" : ""} aria-label="Include ${escapeHtml(dish.name)}" />
+        <span class="dish-name">${escapeHtml(dish.name)}</span>
+        <div class="mini-input">
+          <span>Cook</span>
+          <input type="number" class="cook-input" min="1" max="480" value="${dish.cook}" />
+          <span>m</span>
+        </div>
+        <div class="mini-input">
+          <span>Rest</span>
+          <input type="number" class="rest-input" min="0" max="120" value="${dish.rest || 0}" />
+          <span>m</span>
+        </div>
+        <button class="remove-btn" title="Remove">&times;</button>
+      `;
+
+      row.querySelector('input[type="checkbox"]').addEventListener("change", e => {
+        dish.enabled = e.target.checked;
+        notifiedEvents.clear();
+        renderTimeline();
+      });
+
+      row.querySelector(".cook-input").addEventListener("input", e => {
+        dish.cook = Math.max(1, parseInt(e.target.value) || 1);
+        notifiedEvents.clear();
+        renderTimeline();
+      });
+
+      row.querySelector(".rest-input").addEventListener("input", e => {
+        dish.rest = Math.max(0, parseInt(e.target.value) || 0);
+        notifiedEvents.clear();
+        renderTimeline();
+      });
+
+      row.querySelector(".remove-btn").addEventListener("click", () => {
+        dishes = dishes.filter(d => d.id !== dish.id);
+        renderDishes();
+        renderTimeline();
+      });
+
+      dishListEl.appendChild(row);
+    });
+  }
+
+  // --- Build & Render Timeline ---
+  function buildEvents() {
+    const serveDate = getServeDate();
+    const events = [];
+
+    dishes.filter(d => d.enabled).forEach(dish => {
+      const totalBefore = (dish.cook + (dish.rest || 0)) * 60000;
+      const startDate = new Date(serveDate.getTime() - totalBefore);
+
+      events.push({
+        key: `start-${dish.id}-${startDate.getTime()}`,
+        time: startDate,
+        text: `Start: ${dish.name} (${dish.cook} mins)`,
+        type: "action"
+      });
+
+      if (dish.rest > 0) {
+        const restDate = new Date(serveDate.getTime() - dish.rest * 60000);
+        events.push({
+          key: `rest-${dish.id}-${restDate.getTime()}`,
+          time: restDate,
+          text: `Take out & rest: ${dish.name} (${dish.rest} mins) — turn oven up if needed!`,
+          type: "action"
+        });
+      }
+    });
+
+    events.push({
+      key: `serve-${serveDate.getTime()}`,
+      time: serveDate,
+      text: "Serve your Sunday Roast! Everything is ready.",
+      type: "serve"
+    });
+
+    events.sort((a, b) => a.time - b.time);
+    return events;
+  }
+
+  function renderTimeline() {
+    const events = buildEvents();
+    const now = Date.now();
+    const earliestNeeded = events.length ? events[0].time.getTime() : now;
+
+    if (earliestNeeded < now - 5000) {
+      const minsShort = Math.ceil((now - earliestNeeded) / 60000);
+      warningText.textContent = `Heads up: Your longest dish needs ${minsShort} more minute(s) than your selected serving time allows.`;
+      warningBox.style.display = "flex";
+    } else {
+      warningBox.style.display = "none";
+    }
+
+    timelineEl.innerHTML = "";
+    let nextEvent = null;
+
+    events.forEach(ev => {
+      const diff = ev.time.getTime() - now;
+      const el = document.createElement("div");
+      el.className = "step";
+
+      let statusText = "";
+      if (ev.type === "serve") el.classList.add("serve");
+
+      if (diff <= 0) {
+        if (timerRunning && !notifiedEvents.has(ev.key) && diff > -10000) {
+          notifiedEvents.add(ev.key);
+          playBell();
+        }
+        if (timerRunning) {
+          el.classList.add("done");
+          statusText = "Time reached ✓";
+        } else {
+          el.classList.add("overdue");
+          statusText = `${Math.ceil(Math.abs(diff) / 60000)}m ago`;
+        }
+      } else {
+        if (!nextEvent) nextEvent = ev;
+        statusText = timerRunning ? `in ${formatCountdown(diff)}` : `in ${Math.ceil(diff / 60000)}m`;
+      }
+
+      el.innerHTML = `
+        <div class="step-time">${formatHHMM(ev.time)}</div>
+        <div class="step-info">${escapeHtml(ev.text)}</div>
+        <div class="step-countdown">${statusText}</div>
+      `;
+      timelineEl.appendChild(el);
+    });
+
+    if (timerRunning && nextEvent) {
+      nextBanner.classList.add("active");
+      nextCountdownEl.textContent = formatCountdown(nextEvent.time.getTime() - now);
+      nextTaskEl.textContent = `${formatHHMM(nextEvent.time)} — ${nextEvent.text}`;
+    } else if (timerRunning && !nextEvent) {
+      nextBanner.classList.add("active");
+      nextCountdownEl.textContent = "00:00:00";
+      nextTaskEl.textContent = "Dinner is served!";
+    } else {
+      nextBanner.classList.remove("active");
+    }
+  }
+
+  // --- Event Listeners ---
+  document.getElementById("meatPreset").addEventListener("change", e => {
+    const p = presets[e.target.value];
+    const main = dishes.find(d => d.isMain);
+    if (main && p) {
+      main.name = p.name;
+      main.cook = p.cook;
+      main.rest = p.rest;
+      renderDishes();
+      setEarliestServeTime();
+    }
+  });
+
+  document.getElementById("addDishBtn").addEventListener("click", () => {
+    const nameEl = document.getElementById("customName");
+    const cookEl = document.getElementById("customCook");
+    const name = nameEl.value.trim();
+    const cook = parseInt(cookEl.value);
+    if (!name || !cook || cook < 1) return;
+
+    dishes.push({
+      id: Date.now(),
+      name,
+      cook,
+      rest: 0,
+      enabled: true
+    });
+    nameEl.value = "";
+    cookEl.value = "";
+    renderDishes();
+    renderTimeline();
+  });
+
+  document.getElementById("toggleTimerBtn").addEventListener("click", e => {
+    timerRunning = !timerRunning;
+    if (timerRunning) {
+      playBell(); // Unlocks browser audio & confirms timer started
+      e.target.textContent = "Pause Timer";
+      intervalId = setInterval(renderTimeline, 1000);
+    } else {
+      e.target.textContent = "Start Live Timer";
+      clearInterval(intervalId);
+    }
+    renderTimeline();
+  });
+
+  document.getElementById("soundToggleBtn").addEventListener("click", e => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? "Bell: ON" : "Bell: OFF";
+  });
+
+  document.getElementById("testBellBtn").addEventListener("click", () => {
+    playBell();
+  });
+
+  document.getElementById("fixTimeBtn").addEventListener("click", setEarliestServeTime);
+  serveTimeInput.addEventListener("change", () => {
+    notifiedEvents.clear();
+    renderTimeline();
+  });
+
+  // --- Init ---
+  renderDishes();
+  setEarliestServeTime();
+</script>
+</body>
+</html>
