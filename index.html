@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunday Roast Dinner Timer &amp; Air Fryer Planner | Ready Together</title>
+  <meta name="description" content="Free interactive Sunday roast timer, oven &amp; air fryer dinner planner, and oven-to-air-fryer converter. Get a live countdown so every dish finishes hot together." />
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --card: #ffffff;
+      --text: #2c2420;
+      --muted: #6e6259;
+      --accent: #9e2a2b;
+      --accent-hover: #7f1f20;
+      --air: #0f766e;
+      --air-bg: #f0fdfa;
+      --gold: #d97706;
+      --green: #2d6a4f;
+      --border: #e8dfd5;
+      --highlight: #fff4e6;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 1.75rem 1rem 1.25rem;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.75rem;
+    }
+
+    header p {
+      margin: 0 0 1rem;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    .nav-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .nav-pills a {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .nav-pills a:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 8px rgba(44, 36, 32, 0.04);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    /* Next Action Banner */
+    .next-banner {
+      background: var(--highlight);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+      display: none;
+    }
+
+    .next-banner.active { display: block; }
+
+    .next-banner .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .next-banner .countdown {
+      font-size: 2.3rem;
+      font-weight: 800;
+      margin: 0.2rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-banner .task-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    /* Controls */
+    .time-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="time"],
+    input[type="text"],
+    input[type="number"],
+    select {
+      padding: 0.55rem 0.7rem;
+      border: 1px solid #d4c8bc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      max-width: 100%;
+    }
+
+    .btn {
+      padding: 0.6rem 1.05rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: #efe7de;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #e3d7ca; }
+
+    .btn-small {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    .warning-box {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Dish List */
+    .dish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .dish-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.7rem 0.8rem;
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .dish-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .dish-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dish-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .dish-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .method-btn {
+      border: 1px solid #d4c8bc;
+      background: #fff;
+      color: var(--text);
+      padding: 0.32rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .method-btn.airfryer {
+      background: var(--air-bg);
+      border-color: var(--air);
+      color: var(--air);
+    }
+
+    .method-btn.hob {
+      background: #f3f4f6;
+      color: #4b5563;
+      cursor: default;
+    }
+
+    .mini-input {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .mini-input input {
+      width: 56px;
+      padding: 0.32rem;
+      text-align: center;
+      font-size: 0.88rem;
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: none;
+      color: #999;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0 0.2rem;
+    }
+    .remove-btn:hover { color: var(--accent); }
+
+    .add-custom {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .step {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border-left: 5px solid var(--accent);
+      background: #faf7f2;
+    }
+
+    .step.air-step {
+      border-left-color: var(--air);
+      background: #f5fbfa;
+    }
+
+    .step.done {
+      border-left-color: var(--green);
+      opacity: 0.65;
+    }
+
+    .step.overdue {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .step.serve {
+      border-left-color: var(--gold);
+      background: var(--highlight);
+      font-weight: 700;
+    }
+
+    .step-time {
+      font-weight: 800;
+      font-size: 1.02rem;
+      min-width: 58px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-info { flex: 1; font-size: 0.95rem; }
+
+    .step-meta {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      margin-left: 0.3rem;
+      background: #efe7de;
+      color: var(--text);
+    }
+
+    .step-meta.air {
+      background: #ccfbf1;
+      color: var(--air);
+    }
+
+    .step-countdown {
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      text-align: right;
+      min-width: 92px;
+    }
+
+    .step.done .step-countdown { color: var(--green); }
+    .step.overdue .step-countdown { color: #dc2626; }
+
+    /* Air Fryer Converter Section */
+    .air-card {
+      border-top: 4px solid var(--air);
+    }
+
+    .air-card h2 {
+      color: var(--air);
+    }
+
+    .converter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .converter-result {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      background: var(--air-bg);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .res-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--air);
+    }
+
+    .res-val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #134e4a;
+      margin-top: 0.15rem;
+    }
+
+    .conv-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0.75rem 0 0;
+    }
+
+    /* Cheat Sheet Table & Guide */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.75rem 0 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #faf7f2;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .guide h3 {
+      margin: 1.2rem 0 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    .guide p, .guide li {
+      color: #4a403a;
+      font-size: 0.94rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .step {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3rem;
+      }
+      .step-countdown { text-align: left; }
+      .converter-result { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Sunday Roast &amp; Air Fryer Planner</h1>
+  <p>Plan your oven &amp; air fryer timings together so everything lands on the table hot.</p>
+  <nav class="nav-pills">
+    <a href="#planner">Roast Planner</a>
+    <a href="#air-fryer">Air Fryer Converter</a>
+    <a href="#guide">Air Fryer Cheat Sheet</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- Live Next Step Banner -->
+  <div id="nextBanner" class="next-banner">
+    <div class="label">Next Kitchen Step</div>
+    <div id="nextCountdown" class="countdown">00:00:00</div>
+    <div id="nextTask" class="task-name">Get ready!</div>
+  </div>
+
+  <!-- Step 1: Target Time -->
+  <section id="planner" class="card">
+    <h2>1. When do you want to eat?</h2>
+    <div class="time-controls">
+      <div class="field">
+        <label for="serveTime">Target Serving Time</label>
+        <input type="time" id="serveTime" />
+      </div>
+
+      <div class="field" style="flex:1; min-width: 220px;">
+        <label for="meatPreset">Quick Meat Preset</label>
+        <select id="meatPreset">
+          <option value="chicken">Roast Chicken (~1.8kg: 90m oven / 72m air fryer)</option>
+          <option value="beef">Roast Beef Medium (75m oven / 60m air fryer)</option>
+          <option value="pork">Roast Pork Shoulder (110m oven / 88m air fryer)</option>
+          <option value="lamb">Leg of Lamb (95m oven / 76m air fryer)</option>
+          <option value="nut">Nut Roast / Veggie (45m oven / 36m air fryer)</option>
+        </select>
+      </div>
+
+      <button id="toggleTimerBtn" class="btn btn-primary">Start Live Timer</button>
+      <button id="soundToggleBtn" class="btn btn-secondary">Bell: ON</button>
+      <button id="testBellBtn" class="btn btn-secondary btn-small">Test Bell</button>
+    </div>
+
+    <div id="timeWarning" class="warning-box">
+      <span id="warningText"></span>
+      <button id="fixTimeBtn" class="btn btn-primary btn-small">Set to Earliest Time</button>
+    </div>
+  </section>
+
+  <!-- Step 2: Dishes -->
+  <section class="card">
+    <h2>2. Customise dishes (tap Oven / Air Fryer to switch)</h2>
+    <div id="dishList" class="dish-list"></div>
+
+    <div class="add-custom">
+      <input type="text" id="customName" placeholder="Add another dish (e.g. Cauliflower Cheese)" style="flex:1; min-width: 190px;" />
+      <input type="number" id="customCook" placeholder="Oven mins" min="1" max="400" style="width: 110px;" />
+      <button id="addDishBtn" class="btn btn-secondary">+ Add Dish</button>
+    </div>
+  </section>
+
+  <!-- Step 3: Live Schedule -->
+  <section class="card">
+    <h2>3. Your cooking timeline</h2>
+    <div id="timeline" class="timeline"></div>
+  </section>
+
+  <!-- Air Fryer Converter Mini-Tool -->
+  <section id="air-fryer" class="card air-card">
+    <h2>Air Fryer Roast &amp; Oven Converter</h2>
+    <p style="margin-top:0; color: var(--muted); font-size: 0.92rem;">
+      Using an air fryer alongside your oven? Enter any oven packet or recipe instructions below to convert them instantly.
+    </p>
+
+    <div class="converter-grid">
+      <div class="field">
+        <label for="convOvenType">Recipe Oven Type</label>
+        <select id="convOvenType">
+          <option value="fan">Fan Oven (UK Standard)</option>
+          <option value="conv">Conventional (No Fan)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="convTemp">Oven Temp (°C)</label>
+        <input type="number" id="convTemp" value="200" min="100" max="260" />
+      </div>
+      <div class="field">
+        <label for="convTime">Oven Time (mins)</label>
+        <input type="number" id="convTime" value="45" min="1" max="360" />
+      </div>
+    </div>
+
+    <div class="converter-result">
+      <div>
+        <div class="res-label">Air Fryer Temp</div>
+        <div id="resAirTemp" class="res-val">185°C</div>
+      </div>
+      <div>
+        <div class="res-label">Air Fryer Time</div>
+        <div id="resAirTime" class="res-val">36 mins</div>
+      </div>
+    </div>
+    <p class="conv-note">
+      <strong>Tip:</strong> Air fryers circulate heat faster than ovens—check food 5 minutes before the end and shake baskets halfway for crispy roasties and parsnips.
+    </p>
+  </section>
+
+  <!-- Helpful SEO / Cheat Sheet Content -->
+  <section id="guide" class="card guide">
+    <h2>UK Air Fryer &amp; Oven Sunday Roast Cheat Sheet</h2>
+    <p>
+      Cooking part of your Sunday dinner in an air fryer (like a Ninja or Tower) frees up vital oven shelf space and cuts down on electricity. Here are reliable starting times for classic UK roast items:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sunday Roast Item</th>
+            <th>Air Fryer Temp</th>
+            <th>Air Fryer Time</th>
+            <th>Quick Tip</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Whole Chicken (~1.6–1.8kg)</strong></td>
+            <td>165°C – 170°C</td>
+            <td>60 – 72 mins</td>
+            <td>Start breast-side down for 35 mins, then flip to crisp skin. Rest 20 mins.</td>
+          </tr>
+          <tr>
+            <td><strong>Roast Potatoes (par-boiled)</strong></td>
+            <td>190°C</td>
+            <td>30 – 40 mins</td>
+            <td>Par-boil 8 mins first, shake with oil/goose fat, shake basket every 10 mins.</td>
+          </tr>
+          <tr>
+            <td><strong>Pigs in Blankets</strong></td>
+            <td>180°C</td>
+            <td>15 – 20 mins</td>
+            <td>Shake halfway so the bacon crisps evenly all around.</td>
+          </tr>
+          <tr>
+            <td><strong>Honey Roast Parsnips &amp; Carrots</strong></td>
+            <td>180°C</td>
+            <td>25 – 30 mins</td>
+            <td>Toss in oil first; drizzle honey in the final 5 mins so it doesn't burn.</td>
+          </tr>
+          <tr>
+            <td><strong>Yorkshire Puddings (fresh batter)</strong></td>
+            <td>190°C</td>
+            <td>12 – 15 mins</td>
+            <td>Pre-heat metal/silicone tins with hot oil for 3 mins before pouring batter.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Why resting your meat is the secret weapon</h3>
+    <ul>
+      <li><strong>Better flavour:</strong> Letting chicken, beef, lamb, or pork rest for 20–25 minutes under loose foil allows the juices to redistribute so the meat stays tender.</li>
+      <li><strong>Less stress:</strong> If you roast your meat in the air fryer, your main oven stays completely free for trays of potatoes and Yorkshire puddings—or vice versa!</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <p>Sunday Roast &amp; Air Fryer Planner &bull; Built for stress-free UK home cooking</p>
+</footer>
+
+<script>
+  // --- Initial Roast Items ---
+  let dishes = [
+    { id: 1, name: "Roast Chicken", cook: 90, ovenCook: 90, rest: 20, enabled: true, isMain: true, method: "oven", ovenTemp: 180, airTemp: 165, canAirFry: true },
+    { id: 2, name: "Roast Potatoes (after par-boiling)", cook: 50, ovenCook: 50, rest: 0, enabled: true, method: "airfryer", ovenTemp: 200, airTemp: 190, canAirFry: true },
+    { id: 3, name: "Roasted Carrots & Parsnips", cook: 40, ovenCook: 40, rest: 0, enabled: true, method: "oven", ovenTemp: 200, airTemp: 180, canAirFry: true },
+    { id: 4, name: "Stuffing & Pigs in Blankets", cook: 30, ovenCook: 30, rest: 0, enabled: true, method: "airfryer", ovenTemp: 190, airTemp: 180, canAirFry: true },
+    { id: 5, name: "Yorkshire Puddings", cook: 25, ovenCook: 25, rest: 0, enabled: true, method: "oven", ovenTemp: 210, airTemp: 190, canAirFry: true },
+    { id: 6, name: "Steamed Broccoli & Greens", cook: 10, ovenCook: 10, rest: 0, enabled: true, method: "hob", canAirFry: false },
+    { id: 7, name: "Make Gravy", cook: 12, ovenCook: 12, rest: 0, enabled: true, method: "hob", canAirFry: false }
+  ];
+
+  // Apply initial air-fryer 20% reduction to items starting in airfryer mode
+  dishes.forEach(d => {
+    if (d.method === "airfryer") {
+      d.cook = Math.max(1, Math.round(d.ovenCook * 0.8));
+    }
+  });
+
+  const presets = {
+    chicken: { name: "Roast Chicken", cook: 90, rest: 20, ovenTemp: 180, airTemp: 165 },
+    beef:    { name: "Roast Beef (Medium)", cook: 75, rest: 25, ovenTemp: 190, airTemp: 175 },
+    pork:    { name: "Roast Pork Shoulder", cook: 110, rest: 20, ovenTemp: 180, airTemp: 165 },
+    lamb:    { name: "Leg of Lamb", cook: 95, rest: 20, ovenTemp: 180, airTemp: 165 },
+    nut:     { name: "Nut Roast / Veggie", cook: 45, rest: 5, ovenTemp: 190, airTemp: 175 }
+  };
+
+  let timerRunning = false;
+  let soundEnabled = true;
+  let intervalId = null;
+  let notifiedEvents = new Set();
+  let audioCtx = null;
+
+  const serveTimeInput = document.getElementById("serveTime");
+  const dishListEl = document.getElementById("dishList");
+  const timelineEl = document.getElementById("timeline");
+  const nextBanner = document.getElementById("nextBanner");
+  const nextCountdownEl = document.getElementById("nextCountdown");
+  const nextTaskEl = document.getElementById("nextTask");
+  const warningBox = document.getElementById("timeWarning");
+  const warningText = document.getElementById("warningText");
+
+  // --- Audio Chime ---
+  function playBell() {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        gain.gain.setValueAtTime(0.001, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.12 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.7);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.75);
+      });
+    } catch (e) {}
+  }
+
+  // --- Time Helpers ---
+  function getLongestMinutes() {
+    const enabled = dishes.filter(d => d.enabled);
+    if (!enabled.length) return 30;
+    return Math.max(...enabled.map(d => d.cook + (d.rest || 0)));
+  }
+
+  function formatHHMM(date) {
+    return date.toTimeString().slice(0, 5);
+  }
+
+  function setEarliestServeTime() {
+    const longest = getLongestMinutes();
+    const target = new Date(Date.now() + (longest + 2) * 60000);
+    serveTimeInput.value = formatHHMM(target);
+    notifiedEvents.clear();
+    renderTimeline();
+  }
+
+  function getServeDate() {
+    const [hh, mm] = (serveTimeInput.value || "14:00").split(":").map(Number);
+    const target = new Date();
+    target.setHours(hh, mm, 0, 0);
+    return target;
+  }
+
+  function formatCountdown(ms) {
+    const abs = Math.abs(ms);
+    const totalSec = Math.floor(abs / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = n => String(n).padStart(2, "0");
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[m]);
+  }
+
+  // --- Render Dishes ---
+  function renderDishes() {
+    dishListEl.innerHTML = "";
+    dishes.forEach(dish => {
+      const row = document.createElement("div");
+      row.className = "dish-row";
+
+      let methodBadge = "";
+      if (!dish.canAirFry) {
+        methodBadge = `<span class="method-btn hob">Hob / Pan</span>`;
+      } else if (dish.method === "airfryer") {
+        methodBadge = `<button class="method-btn airfryer" title="Tap to switch to Oven">Air Fryer ${dish.airTemp}°C</button>`;
+      } else {
+        methodBadge = `<button class="method-btn" title="Tap to switch to Air Fryer">Oven ${dish.ovenTemp}°C</button>`;
+      }
+
+      row.innerHTML = `
+        <div class="dish-left">
+          <input type="checkbox" ${dish.enabled ? "checked" : ""} aria-label="Include ${escapeHtml(dish.name)}" />
+          <span class="dish-name">${escapeHtml(dish.name)}</span>
+        </div>
+        <div class="dish-right">
+          ${methodBadge}
+          <div class="mini-input">
+            <span>Cook</span>
+            <input type="number" class="cook-input" min="1" max="480" value="${dish.cook}" />
+            <span>m</span>
+          </div>
+          <div class="mini-input">
+            <span>Rest</span>
+            <input type="number" class="rest-input" min="0" max="120" value="${dish.rest || 0}" />
+            <span>m</span>
+          </div>
+          <button class="remove-btn" title="Remove">&times;</button>
+        </div>
+      `;
+
+      row.querySelector('input[type="checkbox"]').addEventListener("change", e => {
+        dish.enabled = e.target.checked;
+        notifiedEvents.clear();
+        renderTimeline();
+      });
+
+      if (dish.canAirFry) {
+        row.querySelector(".method-btn").addEventListener("click", () => {
+          if (dish.method === "oven") {
+            dish.ovenCook = dish.cook;
+            dish.method = "airfryer";
+            dish.cook = Math.max(1, Math.round(dish.ovenCook * 0.8));
+          } else {
+            dish.method = "oven";
+            dish.cook = dish.ovenCook || Math.round(dish.cook / 0.8);
+          }
+          notifiedEvents.clear();
+          renderDishes();
+          renderTimeline();
+        });
+      }
+
+      row.querySelector(".cook-input").addEventListener("input", e => {
+        const val = Math.max(1, parseInt(e.target.value) || 1);
+        dish.cook = val;
+        if (dish.method === "oven") dish.ovenCook = val;
+        notifiedEvents.clear();
+        renderTimeline();
+      });
+
+      row.querySelector(".rest-input").addEventListener("input", e => {
+        dish.rest = Math.max(0, parseInt(e.target.value) || 0);
+        notifiedEvents.clear();
+        renderTimeline();
+      });
+
+      row.querySelector(".remove-btn").addEventListener("click", () => {
+        dishes = dishes.filter(d => d.id !== dish.id);
+        renderDishes();
+        renderTimeline();
+      });
+
+      dishListEl.appendChild(row);
+    });
+  }
+
+  // --- Build & Render Timeline ---
+  function buildEvents() {
+    const serveDate = getServeDate();
+    const events = [];
+
+    dishes.filter(d => d.enabled).forEach(dish => {
+      const totalBefore = (dish.cook + (dish.rest || 0)) * 60000;
+      const startDate = new Date(serveDate.getTime() - totalBefore);
+
+      let methodLabel = "";
+      if (dish.method === "airfryer") methodLabel = `Air Fryer ${dish.airTemp}°C`;
+      else if (dish.method === "oven") methodLabel = `Oven ${dish.ovenTemp}°C`;
+      else methodLabel = "Hob";
+
+      events.push({
+        key: `start-${dish.id}-${startDate.getTime()}`,
+        time: startDate,
+        text: `Start: ${dish.name} (${dish.cook} mins)`,
+        methodLabel,
+        isAir: dish.method === "airfryer",
+        type: "action"
+      });
+
+      if (dish.rest > 0) {
+        const restDate = new Date(serveDate.getTime() - dish.rest * 60000);
+        events.push({
+          key: `rest-${dish.id}-${restDate.getTime()}`,
+          time: restDate,
+          text: `Take out & rest: ${dish.name} (${dish.rest} mins)`,
+          methodLabel: "Rest on counter",
+          isAir: false,
+          type: "action"
+        });
+      }
+    });
+
+    events.push({
+      key: `serve-${serveDate.getTime()}`,
+      time: serveDate,
+      text: "Serve your Sunday Roast! Everything is ready.",
+      methodLabel: "",
+      isAir: false,
+      type: "serve"
+    });
+
+    events.sort((a, b) => a.time - b.time);
+    return events;
+  }
+
+  function renderTimeline() {
+    const events = buildEvents();
+    const now = Date.now();
+    const earliestNeeded = events.length ? events[0].time.getTime() : now;
+
+    if (earliestNeeded < now - 5000) {
+      const minsShort = Math.ceil((now - earliestNeeded) / 60000);
+      warningText.textContent = `Heads up: Your longest dish needs ${minsShort} more minute(s) than your selected serving time allows.`;
+      warningBox.style.display = "flex";
+    } else {
+      warningBox.style.display = "none";
+    }
+
+    timelineEl.innerHTML = "";
+    let nextEvent = null;
+
+    events.forEach(ev => {
+      const diff = ev.time.getTime() - now;
+      const el = document.createElement("div");
+      el.className = "step";
+
+      if (ev.isAir) el.classList.add("air-step");
+      if (ev.type === "serve") el.classList.add("serve");
+
+      let statusText = "";
+      if (diff <= 0) {
+        if (timerRunning && !notifiedEvents.has(ev.key) && diff > -10000) {
+          notifiedEvents.add(ev.key);
+          playBell();
+        }
+        if (timerRunning) {
+          el.classList.add("done");
+          statusText = "Time reached ✓";
+        } else {
+          el.classList.add("overdue");
+          statusText = `${Math.ceil(Math.abs(diff) / 60000)}m ago`;
+        }
+      } else {
+        if (!nextEvent) nextEvent = ev;
+        statusText = timerRunning ? `in ${formatCountdown(diff)}` : `in ${Math.ceil(diff / 60000)}m`;
+      }
+
+      const metaHtml = ev.methodLabel
+        ? `<span class="step-meta ${ev.isAir ? "air" : ""}">${escapeHtml(ev.methodLabel)}</span>`
+        : "";
+
+      el.innerHTML = `
+        <div class="step-time">${formatHHMM(ev.time)}</div>
+        <div class="step-info">${escapeHtml(ev.text)}${metaHtml}</div>
+        <div class="step-countdown">${statusText}</div>
+      `;
+      timelineEl.appendChild(el);
+    });
+
+    if (timerRunning && nextEvent) {
+      nextBanner.classList.add("active");
+      nextCountdownEl.textContent = formatCountdown(nextEvent.time.getTime() - now);
+      nextTaskEl.textContent = `${formatHHMM(nextEvent.time)} — ${nextEvent.text}`;
+    } else if (timerRunning && !nextEvent) {
+      nextBanner.classList.add("active");
+      nextCountdownEl.textContent = "00:00:00";
+      nextTaskEl.textContent = "Dinner is served!";
+    } else {
+      nextBanner.classList.remove("active");
+    }
+  }
+
+  // --- Air Fryer Converter Logic ---
+  function updateConverter() {
+    const ovenType = document.getElementById("convOvenType").value;
+    const temp = Math.max(80, Math.min(280, parseInt(document.getElementById("convTemp").value) || 200));
+    const time = Math.max(1, Math.min(400, parseInt(document.getElementById("convTime").value) || 30));
+
+    const tempReduction = ovenType === "fan" ? 15 : 20;
+    const airTemp = Math.max(80, Math.round((temp - tempReduction) / 5) * 5);
+    const airTime = Math.max(1, Math.round(time * 0.8));
+
+    document.getElementById("resAirTemp").textContent = `${airTemp}°C`;
+    document.getElementById("resAirTime").textContent = `${airTime} mins`;
+  }
+
+  ["convOvenType", "convTemp", "convTime"].forEach(id => {
+    document.getElementById(id).addEventListener("input", updateConverter);
+  });
+
+  // --- Event Listeners ---
+  document.getElementById("meatPreset").addEventListener("change", e => {
+    const p = presets[e.target.value];
+    const main = dishes.find(d => d.isMain);
+    if (main && p) {
+      main.name = p.name;
+      main.ovenCook = p.cook;
+      main.cook = main.method === "airfryer" ? Math.round(p.cook * 0.8) : p.cook;
+      main.rest = p.rest;
+      main.ovenTemp = p.ovenTemp;
+      main.airTemp = p.airTemp;
+      renderDishes();
+      setEarliestServeTime();
+    }
+  });
+
+  document.getElementById("addDishBtn").addEventListener("click", () => {
+    const nameEl = document.getElementById("customName");
+    const cookEl = document.getElementById("customCook");
+    const name = nameEl.value.trim();
+    const cook = parseInt(cookEl.value);
+    if (!name || !cook || cook < 1) return;
+
+    dishes.push({
+      id: Date.now(),
+      name,
+      cook,
+      ovenCook: cook,
+      rest: 0,
+      enabled: true,
+      method: "oven",
+      ovenTemp: 190,
+      airTemp: 175,
+      canAirFry: true
+    });
+    nameEl.value = "";
+    cookEl.value = "";
+    renderDishes();
+    renderTimeline();
+  });
+
+  document.getElementById("toggleTimerBtn").addEventListener("click", e => {
+    timerRunning = !timerRunning;
+    if (timerRunning) {
+      playBell();
+      e.target.textContent = "Pause Timer";
+      intervalId = setInterval(renderTimeline, 1000);
+    } else {
+      e.target.textContent = "Start Live Timer";
+      clearInterval(intervalId);
+    }
+    renderTimeline();
+  });
+
+  document.getElementById("soundToggleBtn").addEventListener("click", e => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? "Bell: ON" : "Bell: OFF";
+  });
+
+  document.getElementById("testBellBtn").addEventListener("click", playBell);
+  document.getElementById("fixTimeBtn").addEventListener("click", setEarliestServeTime);
+  serveTimeInput.addEventListener("change", () => {
+    notifiedEvents.clear();
+    renderTimeline();
+  });
+
+  // --- Init ---
+  renderDishes();
+  setEarliestServeTime();
+  updateConverter();
+</script>
+</body>
+</html>
